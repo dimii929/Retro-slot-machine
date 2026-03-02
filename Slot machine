@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RETRO SLOT MAŠINA ★彡</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: #0d0d0d;
+      background: linear-gradient(#111, #000);
+      font-family: 'Courier New', Courier, monospace;
+      color: #0f0;
+      image-rendering: pixelated;
+      overflow: hidden;
+    }
+    .container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 420px;
+      padding: 20px 30px;
+      border: 8px solid #444;
+      border-radius: 12px;
+      background: #222;
+      box-shadow: 
+        0 0 0 8px #000,
+        0 0 40px #0f03 inset,
+        0 0 80px #0f0a;
+    }
+    h1 {
+      text-align: center;
+      margin: 0 0 15px;
+      font-size: 28px;
+      color: #ff0;
+      text-shadow: 0 0 10px #ff0, 0 0 20px #f80;
+      letter-spacing: 4px;
+    }
+    .reels {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 20px 0;
+    }
+    .reel {
+      width: 100px;
+      height: 180px;
+      background: #000;
+      border: 6px solid #555;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: inset 0 0 30px #000;
+    }
+    .reel-strip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      transition: transform 0.08s linear;
+      will-change: transform;
+    }
+    .symbol {
+      height: 90px;
+      line-height: 90px;
+      font-size: 64px;
+      text-align: center;
+      background: #111;
+      border-bottom: 2px solid #333;
+    }
+    .lever {
+      width: 60px;
+      height: 220px;
+      margin: 0 auto 30px;
+      background: linear-gradient(#c80, #a60, #860);
+      border: 6px solid #444;
+      border-radius: 12px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.4s;
+      box-shadow: 0 10px 30px #000;
+    }
+    .lever::after {
+      content: "PULL";
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #fff;
+      font-size: 18px;
+      font-weight: bold;
+      text-shadow: 0 0 6px #000;
+    }
+    .lever.pulling {
+      transform: translateY(80px) rotate(15deg);
+    }
+    #credit {
+      text-align: center;
+      font-size: 24px;
+      color: #0f8;
+      margin: 15px 0;
+      text-shadow: 0 0 10px #0f8;
+    }
+    #message {
+      text-align: center;
+      font-size: 28px;
+      min-height: 40px;
+      color: #f44;
+      text-shadow: 0 0 12px #f00;
+      margin: 10px 0;
+    }
+    .glow {
+      animation: glow 1.5s infinite alternate;
+    }
+    @keyframes glow {
+      from { text-shadow: 0 0 10px #0f0; }
+      to   { text-shadow: 0 0 30px #0f0, 0 0 50px #0f8; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>RETRO SLOT ★彡</h1>
+  
+  <div class="reels">
+    <div class="reel"><div class="reel-strip" id="r1"></div></div>
+    <div class="reel"><div class="reel-strip" id="r2"></div></div>
+    <div class="reel"><div class="reel-strip" id="r3"></div></div>
+  </div>
+
+  <div id="credit">KREDITI: 100</div>
+  <div id="message">UBACI NOVČIĆ & POVUCI POLUGU!</div>
+
+  <div class="lever" id="lever"></div>
+</div>
+
+<script>
+const symbols = ['🍒','🍋','🍊','🔔','⭐','7','BAR','🍒','🍋','🍊','🔔','⭐','7','BAR','🍒','🍋'];
+
+const reels = [
+  document.getElementById('r1'),
+  document.getElementById('r2'),
+  document.getElementById('r3')
+];
+
+let credits = 100;
+const creditEl = document.getElementById('credit');
+const msgEl = document.getElementById('message');
+const lever = document.getElementById('lever');
+
+function updateCredits() {
+  creditEl.textContent = `KREDITI: ${credits}`;
+}
+
+function createReelStrip(reelEl) {
+  reelEl.innerHTML = '';
+  // pravimo dužu traku za spinning efekat
+  for(let i = 0; i < 60; i++) {
+    const sym = symbols[i % symbols.length];
+    const div = document.createElement('div');
+    div.className = 'symbol';
+    div.textContent = sym;
+    reelEl.appendChild(div);
+  }
+}
+
+reels.forEach(createReelStrip);
+
+function spinReel(reelIndex, finalPos, duration = 1800) {
+  const strip = reels[reelIndex];
+  const symbolHeight = 90;
+  // random početna pozicija + puno okreta + ciljna pozicija
+  const extraSpins = 20 + Math.floor(Math.random() * 10);
+  const totalDistance = extraSpins * symbols.length * symbolHeight + finalPos * symbolHeight;
+  
+  strip.style.transition = `transform ${duration}ms cubic-bezier(0.1, 0.0, 0.0, 1.0)`;
+  strip.style.transform = `translateY(-${totalDistance}px)`;
+  
+  return new Promise(resolve => {
+    setTimeout(() => {
+      // resetujemo na ekvivalentnu poziciju (da ne ode u beskonačnost)
+      strip.style.transition = 'none';
+      strip.style.transform = `translateY(-${finalPos * symbolHeight}px)`;
+      resolve();
+    }, duration + 50);
+  });
+}
+
+async function spin() {
+  if (credits < 1) {
+    msgEl.textContent = "NEMA KREDITA! ☹";
+    return;
+  }
+  
+  credits--;
+  updateCredits();
+  msgEl.textContent = "SPIN!!!";
+  lever.classList.add('pulling');
+
+  const results = [
+    Math.floor(Math.random() * symbols.length),
+    Math.floor(Math.random() * symbols.length),
+    Math.floor(Math.random() * symbols.length)
+  ];
+
+  // različito vreme za svaki reel da izgleda realno
+  await Promise.all([
+    spinReel(0, results[0], 1800),
+    spinReel(1, results[1], 2400),
+    spinReel(2, results[2], 3000)
+  ]);
+
+  lever.classList.remove('pulling');
+
+  const s = [symbols[results[0]], symbols[results[1]], symbols[results[2]]];
+  const line = s.join(' ');
+
+  if (s[0] === s[1] && s[1] === s[2]) {
+    let win = 0;
+    if (s[0] === '7')       win = 50;
+    else if (s[0] === '⭐')  win = 30;
+    else if (s[0] === '🔔') win = 20;
+    else if (s[0] === 'BAR') win = 15;
+    else                     win = 10;
+
+    credits += win;
+    msgEl.innerHTML = `\( {line}<br class="glow">JACKPOT! + \){win} kredita! ★彡`;
+    msgEl.classList.add('glow');
+    setTimeout(() => msgEl.classList.remove('glow'), 4000);
+  }
+  else if (s[0] === s[1] || s[1] === s[2] || s[0] === s[2]) {
+    credits += 3;
+    msgEl.textContent = `${line} → mali dobitak +3`;
+  }
+  else {
+    msgEl.textContent = `${line} ... ništa ovaj put`;
+  }
+
+  updateCredits();
+
+  if (credits <= 0) {
+    setTimeout(() => {
+      msgEl.textContent = "GAME OVER - NEMA KREDITA!";
+    }, 1500);
+  }
+}
+
+lever.addEventListener('click', spin);
+lever.addEventListener('touchstart', e => {
+  e.preventDefault();
+  spin();
+});
+</script>
+</body>
+</html>
